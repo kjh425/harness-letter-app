@@ -1,74 +1,80 @@
 # Time Letter
 
-Time Letter is a mobile app for writing private letters to your future self.
+Time Letter는 사용자가 미래의 나에게 편지를 쓰고, 정해둔 시간이 되기 전까지는 편지 내용을 절대 볼 수 없게 만드는 모바일 앱입니다.
 
-The core rule is simple: a letter can be written now, but its body must stay locked until the selected unlock time. Before that time, the app may show the title and unlock date, but the backend must never return the letter body.
+핵심 규칙은 하나입니다.
 
-## What This App Does
+```text
+unlock_at 시간이 되기 전에는 편지 본문을 사용자에게 내려주지 않는다.
+```
 
-- Create an account with minimal personal information.
-- Log in with username and password.
-- Write a future letter with a title, body, date, and time.
-- View a list of saved letters.
-- Open a letter detail screen.
-- Hide locked letter bodies until `unlock_at`.
-- Show unlocked letter bodies after `unlock_at`.
+이 규칙은 모바일 화면에서만 숨기는 것이 아니라, 백엔드 API 응답에서 직접 강제합니다. 잠긴 편지는 제목과 열람 가능 시간만 조회할 수 있고, 본문은 `body: null`로 내려갑니다.
 
-## Current MVP Status
+## 현재 구현된 기능
 
-Implemented:
+- 회원가입
+- 로그인
+- JWT 기반 인증
+- 미래 편지 작성
+- 날짜/시간 선택 UI
+- 저장된 편지 목록 조회
+- 편지 상세 조회
+- 잠긴 편지 본문 숨김
+- 열람 시간이 지난 편지 본문 표시
+- PostgreSQL 연동
+- 로컬 개발용 Docker Compose
+- 백엔드 테스트
+- 모바일 TypeScript/lint 검증
+- AI 개발 하네스 규칙 문서화
 
-- Expo React Native mobile app
-- FastAPI backend
-- PostgreSQL database
-- Username/password authentication
-- JWT access token login
-- Letter creation
-- Letter list
-- Letter detail
-- Server-side locked letter protection
-- Local Docker Compose PostgreSQL
-- Backend tests for locked/unlocked letter serialization
-- Basic AI development harness rules in `AGENTS.md`
+## 아직 구현되지 않은 기능
 
-Not implemented yet:
+- AWS 운영 배포
+- Alembic 기반 DB 마이그레이션
+- 푸시 알림 발송
+- App Store / Play Store 배포 빌드
+- 비밀번호 재설정
+- 이메일/전화번호 인증
+- 편지 본문 애플리케이션 레벨 암호화
+- 운영용 모니터링/로그/백업
 
-- Production AWS deployment
-- Database migrations with Alembic
-- Push notification delivery
-- App Store / Play Store production builds
-- Password reset
-- Email or phone verification
-- App-level encryption for letter body
+## 기술 스택
 
-## Tech Stack
+### 모바일 앱
 
-### Mobile
+| 항목 | 사용 기술 |
+| --- | --- |
+| 프레임워크 | Expo React Native |
+| Expo SDK | `54.0.35` |
+| React Native | `0.81.5` |
+| React | `19.1.0` |
+| 언어 | TypeScript |
+| 날짜/시간 선택 | `@react-native-community/datetimepicker` |
+| 개발 테스트 | Expo Go |
 
-- Expo SDK: `54.0.35`
-- React Native: `0.81.5`
-- React: `19.1.0`
-- TypeScript
-- Expo Go compatible development flow
-- Date/time picker: `@react-native-community/datetimepicker`
+Expo Go 호환 문제 때문에 현재는 SDK 54 기준으로 맞춰져 있습니다.
 
-### Backend
+### 백엔드
 
-- Python: `3.12`
-- FastAPI
-- SQLAlchemy 2
-- PostgreSQL driver: `psycopg`
-- JWT: `python-jose`
-- Password hashing: `passlib[bcrypt]` with `bcrypt<5`
-- Test runner: `pytest`
-- Linter: `ruff`
+| 항목 | 사용 기술 |
+| --- | --- |
+| 언어 | Python `3.12` |
+| 웹 프레임워크 | FastAPI |
+| ORM | SQLAlchemy 2 |
+| DB 드라이버 | `psycopg` |
+| 인증 토큰 | JWT, `python-jose` |
+| 비밀번호 해싱 | `passlib[bcrypt]`, `bcrypt<5` |
+| 테스트 | pytest |
+| 린트 | ruff |
 
-### Database
+### 데이터베이스
 
-- PostgreSQL 16 for local development
-- AWS PostgreSQL target for production, likely Amazon RDS
+| 환경 | DB |
+| --- | --- |
+| 로컬 개발 | PostgreSQL 16, Docker Compose |
+| 운영 목표 | AWS RDS for PostgreSQL |
 
-## Project Structure
+## 프로젝트 구조
 
 ```text
 time-letter/
@@ -100,15 +106,15 @@ time-letter/
             └── client.ts
 ```
 
-## Environment Variables
+## 환경 변수
 
-Copy `.env.example` when setting up local secrets.
+루트의 `.env.example`을 기준으로 `.env`를 만들면 됩니다.
 
 ```bash
 cp .env.example .env
 ```
 
-Variables:
+현재 필요한 값:
 
 ```text
 DATABASE_URL=postgresql+psycopg://timeletter:timeletter@localhost:5432/timeletter
@@ -117,26 +123,28 @@ ACCESS_TOKEN_EXPIRE_MINUTES=60
 EXPO_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
-For real deployment, never commit production values.
+운영 환경에서는 실제 비밀값을 절대 Git에 커밋하면 안 됩니다.
 
-## Local Development
+## 로컬 실행 방법
 
-### 1. Start PostgreSQL
+### 1. PostgreSQL 실행
 
-From the repository root:
+프로젝트 루트에서 실행합니다.
 
 ```bash
 docker compose up -d postgres
 ```
 
-This starts a local PostgreSQL 16 database:
+로컬 DB 정보:
 
-- Database: `timeletter`
-- User: `timeletter`
-- Password: `timeletter`
-- Port: `5432`
+| 항목 | 값 |
+| --- | --- |
+| DB | `timeletter` |
+| User | `timeletter` |
+| Password | `timeletter` |
+| Port | `5432` |
 
-### 2. Start Backend
+### 2. 백엔드 실행
 
 ```bash
 cd backend
@@ -145,19 +153,19 @@ python3 -m venv .venv
 .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Health check:
+헬스 체크:
 
 ```bash
 curl http://localhost:8000/health
 ```
 
-Expected response:
+정상 응답:
 
 ```json
 {"status":"ok"}
 ```
 
-### 3. Start Mobile
+### 3. 모바일 앱 실행
 
 ```bash
 cd mobile
@@ -165,16 +173,16 @@ npm install
 EXPO_PUBLIC_API_BASE_URL=http://localhost:8000 npm run start
 ```
 
-For testing on a phone when WSL or NAT networking blocks local access, expose the backend with a temporary tunnel and pass that URL:
+WSL, NAT, 방화벽 때문에 휴대폰에서 로컬 백엔드에 접근이 안 될 수 있습니다. 그럴 때는 백엔드를 임시 터널로 열고 Expo도 터널 모드로 실행합니다.
 
 ```bash
 npx localtunnel --port 8000
 EXPO_PUBLIC_API_BASE_URL=https://your-temporary-url.loca.lt npm run start -- --tunnel
 ```
 
-## Verification
+## 검증 명령
 
-Backend:
+### 백엔드
 
 ```bash
 cd backend
@@ -182,7 +190,7 @@ cd backend
 .venv/bin/ruff check app tests
 ```
 
-Mobile:
+### 모바일
 
 ```bash
 cd mobile
@@ -190,16 +198,16 @@ npm run typecheck
 npm run lint
 ```
 
-Current verified state:
+현재 확인된 상태:
 
-- Backend tests pass.
-- Backend lint passes.
-- Mobile TypeScript check passes.
-- Mobile lint passes.
-- Local backend health check passes.
-- Letter creation returns `body: null` while locked.
+- 백엔드 테스트 통과
+- 백엔드 ruff 통과
+- 모바일 TypeScript 검사 통과
+- 모바일 lint 통과
+- 로컬 백엔드 health check 통과
+- 잠긴 편지 생성/조회 시 `body: null` 응답 확인
 
-## API Summary
+## API 요약
 
 ### Health
 
@@ -207,37 +215,46 @@ Current verified state:
 GET /health
 ```
 
-Returns:
+응답:
 
 ```json
 {"status":"ok"}
 ```
 
-### Register
+### 회원가입
 
 ```text
 POST /auth/register
 ```
 
-Body:
+요청:
 
 ```json
 {
   "username": "user1",
   "password": "password123",
-  "name": "User Name",
+  "name": "홍길동",
   "phone": "01000000000",
   "email": "user@example.com"
 }
 ```
 
-### Login
+### 로그인
 
 ```text
 POST /auth/login
 ```
 
-Returns a JWT access token:
+요청:
+
+```json
+{
+  "username": "user1",
+  "password": "password123"
+}
+```
+
+응답:
 
 ```json
 {
@@ -246,46 +263,49 @@ Returns a JWT access token:
 }
 ```
 
-### Current User
+### 내 정보 조회
 
 ```text
 GET /me
 Authorization: Bearer <token>
 ```
 
-### Create Letter
+### 편지 생성
 
 ```text
 POST /letters
 Authorization: Bearer <token>
 ```
 
-Body:
+요청:
 
 ```json
 {
-  "title": "To future me",
-  "body": "You made it this far.",
+  "title": "미래의 나에게",
+  "body": "오늘을 잊지 말자.",
   "unlock_at": "2026-12-31T00:00:00Z"
 }
 ```
 
-If the letter is still locked, the response includes `body: null`.
+주의할 점:
 
-### List Letters
+- `unlock_at`은 현재 시간보다 미래여야 합니다.
+- 생성 직후 아직 잠긴 상태라면 응답의 `body`는 `null`입니다.
+
+### 편지 목록 조회
 
 ```text
 GET /letters
 Authorization: Bearer <token>
 ```
 
-Returns letter metadata only:
+응답 예시:
 
 ```json
 [
   {
     "id": "letter-id",
-    "title": "To future me",
+    "title": "미래의 나에게",
     "unlock_at": "2026-12-31T00:00:00Z",
     "created_at": "2026-06-05T00:00:00Z",
     "is_unlocked": false
@@ -293,19 +313,21 @@ Returns letter metadata only:
 ]
 ```
 
-### Get Letter
+목록 API는 편지 본문을 내려주지 않습니다.
+
+### 편지 상세 조회
 
 ```text
 GET /letters/{letter_id}
 Authorization: Bearer <token>
 ```
 
-Locked response:
+잠긴 편지 응답:
 
 ```json
 {
   "id": "letter-id",
-  "title": "To future me",
+  "title": "미래의 나에게",
   "unlock_at": "2026-12-31T00:00:00Z",
   "created_at": "2026-06-05T00:00:00Z",
   "is_unlocked": false,
@@ -313,70 +335,70 @@ Locked response:
 }
 ```
 
-Unlocked response:
+열린 편지 응답:
 
 ```json
 {
   "id": "letter-id",
-  "title": "To future me",
+  "title": "미래의 나에게",
   "unlock_at": "2026-01-01T00:00:00Z",
   "created_at": "2026-06-05T00:00:00Z",
   "is_unlocked": true,
-  "body": "You made it this far."
+  "body": "오늘을 잊지 말자."
 }
 ```
 
-## Database Tables
+## DB 테이블 구조
 
-The current MVP uses SQLAlchemy models and creates tables automatically at startup. Production should replace this with Alembic migrations.
+현재 MVP는 SQLAlchemy 모델 기준으로 앱 시작 시 테이블을 자동 생성합니다. 운영 환경에서는 Alembic 마이그레이션으로 전환해야 합니다.
 
 ### users
 
-Stores account data.
+사용자 계정 정보를 저장합니다.
 
-| Column | Type | Required | Notes |
+| 컬럼 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| `id` | `varchar(36)` | yes | UUID string primary key |
-| `username` | `varchar(64)` | yes | Unique login username |
-| `password_hash` | `varchar(255)` | yes | Hashed password only |
-| `name` | `varchar(120)` | yes | Display/user name |
-| `phone` | `varchar(40)` | yes | Minimal phone field |
-| `email` | `varchar(255)` | yes | Unique email |
-| `created_at` | `timestamp with time zone` | yes | Server default |
+| `id` | `varchar(36)` | 예 | UUID 문자열, PK |
+| `username` | `varchar(64)` | 예 | 로그인 아이디, unique |
+| `password_hash` | `varchar(255)` | 예 | 해싱된 비밀번호 |
+| `name` | `varchar(120)` | 예 | 사용자 이름 |
+| `phone` | `varchar(40)` | 예 | 전화번호 |
+| `email` | `varchar(255)` | 예 | 이메일, unique |
+| `created_at` | `timestamptz` | 예 | 생성 시각 |
 
-Indexes:
+인덱스:
 
-- Primary key on `id`
-- Unique index on `username`
-- Unique index on `email`
+- `id` primary key
+- `username` unique index
+- `email` unique index
 
 ### letters
 
-Stores future letters.
+미래 편지를 저장합니다.
 
-| Column | Type | Required | Notes |
+| 컬럼 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| `id` | `varchar(36)` | yes | UUID string primary key |
-| `owner_id` | `varchar(36)` | yes | Foreign key to `users.id` |
-| `title` | `varchar(160)` | yes | Letter title |
-| `body` | `text` | yes | Full letter body |
-| `unlock_at` | `timestamp with time zone` | yes | Time when body may be shown |
-| `created_at` | `timestamp with time zone` | yes | Server default |
+| `id` | `varchar(36)` | 예 | UUID 문자열, PK |
+| `owner_id` | `varchar(36)` | 예 | `users.id` FK |
+| `title` | `varchar(160)` | 예 | 편지 제목 |
+| `body` | `text` | 예 | 편지 본문 |
+| `unlock_at` | `timestamptz` | 예 | 열람 가능 시각 |
+| `created_at` | `timestamptz` | 예 | 생성 시각 |
 
-Indexes:
+인덱스:
 
-- Primary key on `id`
-- Index on `owner_id`
-- Index on `unlock_at`
+- `id` primary key
+- `owner_id` index
+- `unlock_at` index
 
-Relationship:
+관계:
 
-- `letters.owner_id` references `users.id`
-- A user can have many letters.
+- 사용자 1명은 여러 편지를 가질 수 있습니다.
+- `letters.owner_id`는 `users.id`를 참조합니다.
 
-## Database DDL Reference
+## DB DDL 참고
 
-This is the equivalent PostgreSQL table shape for the current MVP:
+현재 모델을 PostgreSQL DDL로 표현하면 아래와 같습니다.
 
 ```sql
 CREATE TABLE users (
@@ -402,34 +424,40 @@ CREATE INDEX ix_letters_owner_id ON letters(owner_id);
 CREATE INDEX ix_letters_unlock_at ON letters(unlock_at);
 ```
 
-## Security Rules
+## 보안 규칙
 
-- The backend must enforce the locked letter rule.
-- The mobile app must never be trusted to hide letter content by itself.
-- Locked letter API responses must return `body: null`.
-- Users may only access their own letters.
-- Passwords must be hashed.
-- Real secrets must not be committed.
-- Production should use HTTPS only.
-- Production should use proper migrations, backups, and database access controls.
+- 편지 잠금 규칙은 반드시 백엔드에서 강제합니다.
+- 모바일 UI만 믿고 본문을 숨기면 안 됩니다.
+- 잠긴 편지 응답은 반드시 `body: null`이어야 합니다.
+- 사용자는 자신의 편지만 조회할 수 있어야 합니다.
+- 비밀번호 원문은 저장하지 않습니다.
+- 운영 비밀값은 Git에 커밋하지 않습니다.
+- 운영 환경은 HTTPS를 사용해야 합니다.
+- 운영 DB는 백업, 접근 제어, 마이그레이션 체계를 갖춰야 합니다.
 
-## AWS Deployment Direction
+## AWS 배포 방향
 
-Planned production direction:
+아직 배포는 구현하지 않았지만, 목표 구조는 아래와 같습니다.
 
-- Backend: AWS App Runner, ECS Fargate, or Lambda container
-- Database: Amazon RDS for PostgreSQL
-- Secrets: AWS Secrets Manager or SSM Parameter Store
-- Mobile builds: EAS Build for Android and iOS
-- Push notifications: Expo push service first, then direct FCM/APNs if needed
+| 영역 | 후보 |
+| --- | --- |
+| 백엔드 | AWS App Runner, ECS Fargate, Lambda Container |
+| DB | Amazon RDS for PostgreSQL |
+| 비밀값 | AWS Secrets Manager 또는 SSM Parameter Store |
+| 모바일 빌드 | EAS Build |
+| Android 배포 | Google Play Store |
+| iOS 배포 | Apple App Store |
+| 알림 | Expo Push Service 우선 검토 |
 
-## AI Harness Notes
+## AI 하네스 엔지니어링 규칙
 
-This project is being built with an AI-assisted development workflow. `AGENTS.md` defines the local rules for safe work:
+이 프로젝트는 AI로 개발하되, AI가 임의로 위험한 작업을 하지 않도록 하네스를 둡니다. 기본 규칙은 `AGENTS.md`에 있습니다.
 
-- Read relevant files before editing.
-- Keep changes small.
-- Run tests and lint checks after changes.
-- Protect locked letter content on the backend.
-- Do not deploy, migrate production data, or run destructive commands without explicit approval.
+주요 원칙:
+
+- 관련 파일을 먼저 읽고 수정합니다.
+- 작은 기능 단위로 구현합니다.
+- 변경 후 테스트와 린트를 실행합니다.
+- 잠긴 편지 본문 보호 규칙을 최우선으로 둡니다.
+- 운영 배포, 운영 DB 마이그레이션, 삭제성 명령은 명시적 승인 없이 하지 않습니다.
 
